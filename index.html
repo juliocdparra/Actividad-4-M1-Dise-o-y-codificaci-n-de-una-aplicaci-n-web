@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOTEL MARIA ELENA DE LA 37 - Sistema de Reservas</title>
+    <!-- Carga de Tailwind CSS para estilos modernos y responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Chart.js para la visualización opcional (Requisito 3) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        /* Estilos personalizados para la fuente y el fondo */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1f2937 0%, #0f172a 100%); /* Fondo oscuro de hotel de lujo */
+            min-height: 100vh;
+        }
+        /* Estilo para la cuadrícula principal que se adapta a pantallas grandes */
+        .main-grid {
+            display: grid;
+            gap: 2rem;
+            grid-template-columns: 1fr; /* Una columna en móvil */
+            padding: 1rem;
+        }
+        @media (min-width: 768px) {
+            .main-grid {
+                grid-template-columns: 2fr 1fr; /* Formulario (2) y Gráfico (1) en escritorio */
+            }
+        }
+
+        /* LOGO: Duplicado de tamaño (ahora 200px) */
+        .logo-centered {
+            max-height: 200px; 
+            width: auto;
+            margin: 0 auto 2.5rem auto; /* Centrar y añadir margen inferior */
+            display: block; 
+        }
+        
+        /* IMAGEN EXTERIOR: Movida al final y duplicado de tamaño */
+        .hotel-exterior-footer-image {
+            display: block;
+            margin: 4rem auto 2rem auto; /* Margen superior y centrado */
+            width: 100%;
+            max-width: 600px; /* Duplicado de tamaño */
+            height: auto;
+            border-radius: 12px;
+            opacity: 0.8; /* Lo hacemos menos transparente que antes */
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+            transition: transform 0.3s ease;
+        }
+        .hotel-exterior-footer-image:hover {
+            transform: scale(1.01);
+        }
+
+    </style>
+</head>
+<body class="text-gray-100">
+
+    <!-- 1. Header/Navegación -->
+    <header class="bg-gray-800 shadow-xl p-4 sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto flex justify-end items-center">
+            <nav>
+                <a href="#" class="text-gray-300 hover:text-teal-400 px-3 py-2 rounded-md text-sm font-medium transition duration-200">Inicio</a>
+                <a href="#" class="text-gray-300 hover:text-teal-400 px-3 py-2 rounded-md text-sm font-medium transition duration-200">Habitaciones</a>
+                <a href="#" class="text-gray-300 hover:text-teal-400 px-3 py-2 rounded-md text-sm font-medium transition duration-200">Contacto</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto mt-10 p-4 md:p-8 relative">
+        
+        <!-- LOGO: Centrado y ahora de 200px de alto -->
+        <img src="logo.png" 
+             alt="Logo HOTEL MARIA ELENA DE LA 37" 
+             class="logo-centered"
+             onerror="this.onerror=null; this.src='https://placehold.co/400x200/10b981/ffffff?text=LOGO+HOTEL+GRANDE'">
+
+        <h2 class="text-4xl font-bold text-center mb-8 text-white">Sistema de Reservas en Línea</h2>
+        
+        <!-- Cuadrícula Principal (Formulario y Gráfico) -->
+        <div class="main-grid">
+
+            <!-- Bloque Izquierdo: Formulario de Reserva (Requisito 1 y 2) -->
+            <div class="bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl border border-gray-700 relative z-10">
+                <form id="reservationForm" onsubmit="handleReservation(event)">
+                    
+                    <!-- 2. Bloque: Formulario de Búsqueda y Fechas -->
+                    <section class="mb-8 border-b border-gray-700 pb-6">
+                        <h3 class="text-2xl font-semibold mb-6 text-teal-400">Encuentra tu Habitación Perfecta</h3>
+                        
+                        <!-- Fechas (Responsive 2 columnas) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="checkIn" class="block text-sm font-medium mb-2 text-gray-300">Fecha de Llegada</label>
+                                <input type="date" id="checkIn" required class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:ring-teal-500 focus:border-teal-500 text-gray-100">
+                            </div>
+                            <div>
+                                <label for="checkOut" class="block text-sm font-medium mb-2 text-gray-300">Fecha de Salida</label>
+                                <input type="date" id="checkOut" required class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:ring-teal-500 focus:border-teal-500 text-gray-100">
+                            </div>
+                        </div>
+
+                        <!-- Tipo y Huéspedes (Responsive 2 columnas) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="roomType" class="block text-sm font-medium mb-2 text-gray-300">Tipo de Habitación</label>
+                                <select id="roomType" required class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:ring-teal-500 focus:border-teal-500 text-gray-100 appearance-none">
+                                    <option value="" disabled selected>Seleccione</option>
+                                    <option value="individual">Individual</option>
+                                    <option value="doble">Doble</option>
+                                    <option value="suite">Suite de Lujo</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="guests" class="block text-sm font-medium mb-2 text-gray-300">Número de Huéspedes</label>
+                                <input type="number" id="guests" min="1" max="10" required class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:ring-teal-500 focus:border-teal-500 text-gray-100">
+                            </div>
+                        </div>
+
+                        <!-- Botón de Búsqueda -->
+                        <div class="mt-8">
+                            <!-- Se utiliza handleSearchClick para mostrar un modal customizado -->
+                            <button type="button" onclick="handleSearchClick()"
+                                class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition duration-300 transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-teal-500">
+                                Buscar Disponibilidad
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- 3. Bloque: Datos del Cliente -->
+                    <section>
+                        <h3 class="text-2xl font-semibold mb-6 text-yellow-400">Datos de Contacto</h3>
+                        
+                        <!-- Nombre y Email (Responsive 2 columnas) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="fullName" class="block text-sm font-medium mb-2 text-gray-300">Nombre Completo</label>
+                                <input type="text" id="fullName" required class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:ring-yellow-500 focus:border-yellow-500 text-gray-100">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium mb-2 text-gray-300">Correo Electrónico</label>
+                                <input type="email" id="email" required class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:ring-yellow-500 focus:border-yellow-500 text-gray-100">
+                            </div>
+                        </div>
+
+                        <!-- Teléfono -->
+                        <div class="mb-8">
+                            <label for="phone" class="block text-sm font-medium mb-2 text-gray-300">Teléfono</label>
+                            <input type="tel" id="phone" required class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:ring-yellow-500 focus:border-yellow-500 text-gray-100">
+                        </div>
+
+                        <!-- Botón Final de Reserva (Deshabilitado hasta validación) -->
+                        <div>
+                            <button type="submit" id="confirmButton" disabled
+                                class="w-full bg-gray-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition duration-300 cursor-not-allowed">
+                                Confirmar Reserva (Llenar campos)
+                            </button>
+                        </div>
+                    </section>
+                </form>
+            </div>
+
+            <!-- Bloque Derecho: Visualización Opcional (Requisito 3 - Chart.js) -->
+            <div class="bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl border border-gray-700 h-fit relative z-10">
+                <h3 class="text-xl font-semibold mb-6 text-pink-400 text-center border-b border-gray-700 pb-3">Disponibilidad Actual (Simulada - Chart.js)</h3>
+                <p class="text-sm text-gray-400 mb-4">Visualización opcional requerida. Esto simula datos de disponibilidad de habitaciones.</p>
+                <div class="relative h-64 md:h-80">
+                    <!-- Canvas donde se renderizará el gráfico de dona -->
+                    <canvas id="disponibilidadChart"></canvas>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- IMAGEN EXTERIOR DEL HOTEL: MUESTRA FINAL DESPUÉS DEL CONTENIDO PRINCIPAL -->
+    <div class="max-w-7xl mx-auto">
+        <img src="exterior_hotel.jpg" 
+             alt="Vista exterior del hotel" 
+             class="hotel-exterior-footer-image"
+             onerror="this.onerror=null; this.src='https://placehold.co/600x350/475569/ffffff?text=Hotel+Maria+Elena+de+la+37'">
+    </div>
+
+
+    <script>
+        const form = document.getElementById('reservationForm');
+        const confirmButton = document.getElementById('confirmButton');
+
+        // Función simulada para el botón de búsqueda, reemplaza alert()
+        function handleSearchClick() {
+            // Mostrar mensaje de feedback en lugar de alert()
+            const message = document.createElement('div');
+            message.innerHTML = `
+                <div class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+                    <div class="bg-white p-8 rounded-lg shadow-2xl text-gray-800 max-w-xs w-full text-center">
+                        <h4 class="text-xl font-bold mb-3 text-teal-600">Simulación de Búsqueda</h4>
+                        <p class="mb-4">Habitaciones disponibles para las fechas seleccionadas. Por favor, complete sus datos de contacto para reservar.</p>
+                        <button onclick="this.closest('.fixed').remove();" class="mt-2 bg-teal-500 hover:bg-teal-600 text-white font-bold py-2 px-4 rounded-lg">Continuar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(message);
+        }
+
+        // Función para habilitar/deshabilitar el botón de confirmación
+        function checkFormValidity() {
+            if (form.checkValidity()) {
+                confirmButton.disabled = false;
+                confirmButton.classList.remove('bg-gray-500', 'cursor-not-allowed');
+                confirmButton.classList.add('bg-green-600', 'hover:bg-green-700', 'transform', 'hover:scale-[1.01]');
+                confirmButton.textContent = 'Confirmar Reserva';
+            } else {
+                confirmButton.disabled = true;
+                confirmButton.classList.add('bg-gray-500', 'cursor-not-allowed');
+                confirmButton.classList.remove('bg-green-600', 'hover:bg-green-700', 'transform', 'hover:scale-[1.01]');
+                confirmButton.textContent = 'Confirmar Reserva (Llenar campos)';
+            }
+        }
+
+        // Event listener para validar campos en tiempo real
+        form.addEventListener('input', checkFormValidity);
+        
+        // Inicialmente comprueba el estado al cargar
+        document.addEventListener('DOMContentLoaded', checkFormValidity);
+
+        // Manejar el envío del formulario (simulación de reserva)
+        function handleReservation(event) {
+            event.preventDefault();
+            
+            if (form.checkValidity()) {
+                const data = {
+                    checkIn: document.getElementById('checkIn').value,
+                    checkOut: document.getElementById('checkOut').value,
+                    roomType: document.getElementById('roomType').value,
+                    guests: document.getElementById('guests').value,
+                    fullName: document.getElementById('fullName').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                };
+
+                // Muestra una confirmación en lugar de un alert()
+                const reservationMessage = document.createElement('div');
+                reservationMessage.innerHTML = `
+                    <div class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+                        <div class="bg-white p-8 rounded-lg shadow-2xl text-gray-800 max-w-sm w-full text-center transform transition-all duration-300 scale-100">
+                            <h4 class="text-2xl font-bold mb-4 text-green-600">✅ ¡Reserva Exitosa!</h4>
+                            <p class="mb-4">Se ha simulado la reserva para <strong>${data.fullName}</strong>.</p>
+                            <p class="mb-4 text-left text-sm">
+                                Tipo: <strong>${data.roomType.toUpperCase()}</strong><br>
+                                Llegada: <strong>${data.checkIn}</strong><br>
+                                Salida: <strong>${data.checkOut}</strong>
+                            </p>
+                            <button onclick="this.closest('.fixed').remove(); form.reset(); checkFormValidity();" class="mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg">Cerrar</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(reservationMessage);
+            } else {
+                 console.error('El formulario no es válido.');
+            }
+        }
+
+        // --- Gráfico de Disponibilidad (Chart.js - Requisito 3) ---
+        
+        function setupChart() {
+            const ctx = document.getElementById('disponibilidadChart').getContext('2d');
+
+            const data = {
+                labels: ['Ocupadas', 'Disponibles'],
+                datasets: [{
+                    label: 'Disponibilidad de Habitaciones',
+                    data: [65, 35], // 65% Ocupadas, 35% Disponibles (Simulado)
+                    backgroundColor: [
+                        'rgba(239, 68, 68, 0.8)', // Rojo para Ocupadas
+                        'rgba(52, 211, 153, 0.8)'  // Verde/Teal para Disponibles
+                    ],
+                    borderColor: [
+                        '#1f2937',
+                        '#1f2937'
+                    ],
+                    borderWidth: 2
+                }]
+            };
+
+            const config = {
+                type: 'doughnut',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#D1D5DB' 
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Habitaciones (100 Total)',
+                            color: '#F472B6' 
+                        }
+                    }
+                }
+            };
+
+            new Chart(ctx, config);
+        }
+
+        // Inicializar el gráfico al cargar la página
+        setupChart();
+
+    </script>
+</body>
+</html>
